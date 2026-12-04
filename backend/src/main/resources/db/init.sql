@@ -124,9 +124,9 @@ CREATE TABLE answer_detail (
 -- 初始化数据
 -- ============================================================
 INSERT INTO sys_user (username, password, real_name, role, class_name, status) VALUES
-('admin', '$2a$10$7JB720yubVSZvUI0rEqK/.VqGOZTH.ulu33dHOiBE8ByOhJIrdAu2', '系统管理员', 'ADMIN', NULL, 1),
-('teacher', '$2a$10$7JB720yubVSZvUI0rEqK/.VqGOZTH.ulu33dHOiBE8ByOhJIrdAu2', '张老师', 'TEACHER', NULL, 1),
-('student', '$2a$10$7JB720yubVSZvUI0rEqK/.VqGOZTH.ulu33dHOiBE8ByOhJIrdAu2', '李同学', 'STUDENT', '计算机2301', 1);
+('admin', '$2b$10$kbKgj.2/hgXihBkBVMasDumf7szqYRRH0tXmXthuEyM7GGwE1fm22', '系统管理员', 'ADMIN', NULL, 1),
+('teacher', '$2b$10$kbKgj.2/hgXihBkBVMasDumf7szqYRRH0tXmXthuEyM7GGwE1fm22', '张老师', 'TEACHER', NULL, 1),
+('student', '$2b$10$kbKgj.2/hgXihBkBVMasDumf7szqYRRH0tXmXthuEyM7GGwE1fm22', '李同学', 'STUDENT', '计算机2301', 1);
 -- 以上 BCrypt 明文均为 123456
 
 INSERT INTO question_category (name, description, parent_id, sort) VALUES

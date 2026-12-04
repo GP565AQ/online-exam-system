@@ -57,7 +57,7 @@ services:
       dockerfile: Dockerfile
     container_name: exam-backend
     ports:
-      - "8080:8080"
+      - "8081:8081"
     depends_on:
       mysql:
         condition: service_healthy

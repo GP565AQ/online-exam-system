@@ -68,8 +68,8 @@ docker-compose up -d
 访问：
 
 - 前端页面：http://localhost
-- 后端 API：http://localhost:8080
-- API 文档（Knife4j）：http://localhost:8080/doc.html
+- 后端 API：http://localhost:8081
+- API 文档（Knife4j）：http://localhost:8081/doc.html
 - MinIO 控制台：http://localhost:9001 （minioadmin/minioadmin）
 
 ### 方式二：本地开发
