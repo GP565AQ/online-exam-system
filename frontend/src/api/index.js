@@ -3,7 +3,10 @@ import request from '../utils/request'
 export const authApi = {
   login: data => request.post('/auth/login', data),
   register: data => request.post('/auth/register', data),
-  users: () => request.get('/auth/users')
+  users: () => request.get('/auth/users'),
+  createUser: data => request.post('/auth/users', data),
+  updateUser: data => request.put('/auth/users', data),
+  updateAttemptLimit: (id, limit) => request.put(`/auth/users/${id}/attempt-limit`, null, { params: { limit } })
 }
 export const questionApi = {
   page: params => request.get('/questions', { params }),

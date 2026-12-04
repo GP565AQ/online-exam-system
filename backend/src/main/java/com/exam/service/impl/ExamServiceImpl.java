@@ -36,6 +36,7 @@ public class ExamServiceImpl extends ServiceImpl<ExamRecordMapper, ExamRecord> i
     private final PaperQuestionMapper paperQuestionMapper;
     private final QuestionMapper questionMapper;
     private final AnswerDetailMapper answerDetailMapper;
+    private final SysUserMapper sysUserMapper;
     private final RedisTemplate<String, Object> redisTemplate;
     private final AiGradingEngine aiGradingEngine;
 
@@ -70,10 +71,11 @@ public class ExamServiceImpl extends ServiceImpl<ExamRecordMapper, ExamRecord> i
 
         try {
             // 已用机会：统计该用户该试卷的全部历史记录（含进行中、已交卷、超时）
+            int maxAttempts = getMaxAttempts(userId);
             int used = countAttempts(userId, paperId);
-            if (used >= MAX_ATTEMPTS) {
+            if (used >= maxAttempts) {
                 throw BusinessException.of(ResultCode.EXAM_ATTEMPT_LIMIT,
-                        "每套试卷最多作答 3 次，您的答题机会已用完");
+                        "每套试卷最多作答 " + maxAttempts + " 次，您的答题机会已用完");
             }
             int attemptNo = used + 1;
             String examKey = userId + ":" + paperId + ":" + attemptNo;
@@ -136,12 +138,22 @@ public class ExamServiceImpl extends ServiceImpl<ExamRecordMapper, ExamRecord> i
     public Map<String, Integer> getAttempts(Long paperId) {
         UserContext.LoginUser user = UserContext.get();
         if (user == null) throw BusinessException.of(ResultCode.UNAUTHORIZED);
+        int maxAttempts = getMaxAttempts(user.getUserId());
         int used = countAttempts(user.getUserId(), paperId);
         Map<String, Integer> result = new HashMap<>();
-        result.put("max", MAX_ATTEMPTS);
+        result.put("max", maxAttempts);
         result.put("used", used);
-        result.put("remaining", Math.max(0, MAX_ATTEMPTS - used));
+        result.put("remaining", Math.max(0, maxAttempts - used));
         return result;
+    }
+
+    /** 读取用户自定义的答题次数，未设置时取默认值 3 */
+    private int getMaxAttempts(Long userId) {
+        SysUser user = sysUserMapper.selectById(userId);
+        if (user == null || user.getAttemptLimit() == null || user.getAttemptLimit() <= 0) {
+            return DEFAULT_ATTEMPTS;
+        }
+        return Math.min(user.getAttemptLimit(), 100);
     }
 
     private int countAttempts(Long userId, Long paperId) {

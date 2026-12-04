@@ -14,4 +14,6 @@ public class UserDTO {
     private String role;
     private String className;
     private Integer status;
+    /** 答题次数上限，不传默认 3 */
+    private Integer attemptLimit;
 }

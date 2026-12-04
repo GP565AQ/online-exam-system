@@ -20,6 +20,8 @@ public class SysUser {
     private String role;
     private String className;
     private Integer status;
+    /** 答题次数上限（默认 3，0 或空表示使用默认值） */
+    private Integer attemptLimit;
     @TableField(fill = FieldFill.INSERT)
     private LocalDateTime createTime;
     @TableField(fill = FieldFill.INSERT_UPDATE)

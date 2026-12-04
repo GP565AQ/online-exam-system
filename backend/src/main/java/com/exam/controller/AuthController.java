@@ -41,9 +41,9 @@ public class AuthController {
         return Result.ok(userService.listUsers());
     }
 
-    @Operation(summary = "新增用户")
+    @Operation(summary = "新增用户（管理员可加老师/学生，老师只能加学生）")
     @PostMapping("/users")
-    @RequireRole("ADMIN")
+    @RequireRole({"ADMIN", "TEACHER"})
     public Result<Void> createUser(@Valid @RequestBody UserDTO dto) {
         userService.createUser(dto);
         return Result.ok();
@@ -51,9 +51,17 @@ public class AuthController {
 
     @Operation(summary = "更新用户")
     @PutMapping("/users")
-    @RequireRole("ADMIN")
+    @RequireRole({"ADMIN", "TEACHER"})
     public Result<Void> updateUser(@RequestBody UserDTO dto) {
         userService.updateUser(dto);
+        return Result.ok();
+    }
+
+    @Operation(summary = "调整用户答题次数（管理员/老师）")
+    @PutMapping("/users/{id}/attempt-limit")
+    @RequireRole({"ADMIN", "TEACHER"})
+    public Result<Void> updateAttemptLimit(@PathVariable Long id, @RequestParam Integer limit) {
+        userService.updateAttemptLimit(id, limit);
         return Result.ok();
     }
 }

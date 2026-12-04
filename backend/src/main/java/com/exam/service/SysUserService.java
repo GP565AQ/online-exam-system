@@ -13,6 +13,8 @@ public interface SysUserService extends IService<SysUser> {
     Long register(UserDTO dto);
     void createUser(UserDTO dto);
     void updateUser(UserDTO dto);
+    /** 调整用户答题次数（管理员/教师） */
+    void updateAttemptLimit(Long userId, Integer attemptLimit);
     void deleteUser(Long id);
     List<SysUser> listUsers();
 }

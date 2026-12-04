@@ -10,8 +10,8 @@ import java.util.List;
 import java.util.Map;
 
 public interface ExamService extends IService<ExamRecord> {
-    /** 每套试卷每人最多答题次数 */
-    int MAX_ATTEMPTS = 3;
+    /** 学生默认答题次数（用户未单独设置时） */
+    int DEFAULT_ATTEMPTS = 3;
 
     /** 开始考试（每人每卷最多 3 次） */
     Long startExam(Long paperId);
