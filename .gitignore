@@ -23,3 +23,8 @@ Thumbs.db
 # 敏感配置（实际部署时用环境变量覆盖）
 application-local.yml
 .env
+
+# Maven Wrapper 自动下载的运行时（不入库）
+.mvn/wrapper/apache-maven-3.9.6/
+# 文档流水线中间产物
+output/
