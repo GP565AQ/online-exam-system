@@ -168,3 +168,32 @@ INSERT INTO exam_paper (name, total_score, duration, create_type, status, creato
 ('Java 基础综合测试', 30, 60, 'MANUAL', 1, 2);
 INSERT INTO paper_question (paper_id, question_id, score, sort) VALUES
 (1, 1, 5, 1), (1, 2, 5, 2), (1, 3, 5, 3), (1, 4, 10, 4), (1, 5, 5, 5);
+
+-- 追加 5 道题（id 6-10），覆盖 Java 基础、数据库、计算机网络、数据结构、系统设计
+INSERT INTO question (type, content, options, answer, key_points, score, category_id, difficulty, analysis, status) VALUES
+('SINGLE', 'Java 中 String 对象的内容创建后不可变，主要原因是？',
+ JSON_ARRAY(JSON_OBJECT('key','A','text','String 类被 final 修饰'), JSON_OBJECT('key','B','text','底层字符数组私有且没有提供修改方法'),
+             JSON_OBJECT('key','C','text','String 对象存放在常量池中'), JSON_OBJECT('key','D','text','String 不能被继承')),
+ 'B', NULL, 5, 1, 'MEDIUM', 'String 底层 value 数组为 private final，且未提供修改接口，因此内容不可变；final 修饰类只是不能被继承。', 1),
+('MULTI', 'MySQL 事务的 ACID 特性包括以下哪些？',
+ JSON_ARRAY(JSON_OBJECT('key','A','text','原子性（Atomicity）'), JSON_OBJECT('key','B','text','一致性（Consistency）'),
+             JSON_OBJECT('key','C','text','隔离性（Isolation）'), JSON_OBJECT('key','D','text','持久性（Durability）')),
+ 'ABCD', NULL, 5, 2, 'EASY', 'ACID 即原子性、一致性、隔离性、持久性，是数据库事务的四个基本特性。', 1),
+('JUDGE', 'HTTP 协议默认使用 80 端口，HTTPS 协议默认使用 443 端口。',
+ JSON_ARRAY(JSON_OBJECT('key','A','text','正确'), JSON_OBJECT('key','B','text','错误')),
+ 'A', NULL, 5, 3, 'EASY', 'HTTP 默认端口 80，HTTPS 在 TLS 之上默认端口 443。', 1),
+('SHORT', '简述快速排序的基本思想，并说明其平均时间复杂度。', NULL,
+ '采用分治思想，选取基准元素，将数组分区后递归排序子区间，平均时间复杂度 O(n log n)。',
+ JSON_ARRAY(JSON_OBJECT('point','分治','score',3), JSON_OBJECT('point','基准','score',3),
+             JSON_OBJECT('point','递归','score',2), JSON_OBJECT('point','O(nlogn)','score',2)),
+ 10, 4, 'MEDIUM', '快排平均 O(nlogn)，最坏 O(n²)，空间复杂度 O(logn)。', 1),
+('SINGLE', '在 Spring Boot 应用中，负责对象创建与依赖注入的核心容器是？',
+ JSON_ARRAY(JSON_OBJECT('key','A','text','IOC 容器'), JSON_OBJECT('key','B','text','Tomcat'),
+             JSON_OBJECT('key','C','text','JVM'), JSON_OBJECT('key','D','text','ServletContext')),
+ 'A', NULL, 5, 5, 'MEDIUM', 'Spring 的 IOC 容器（ApplicationContext/BeanFactory）管理 Bean 的生命周期与依赖注入。', 1);
+
+-- 追加一张试卷（id=2），由上述 5 道题组成，总分 30
+INSERT INTO exam_paper (name, total_score, duration, create_type, status, creator_id) VALUES
+('计算机系统综合测试（二）', 30, 60, 'MANUAL', 1, 1);
+INSERT INTO paper_question (paper_id, question_id, score, sort) VALUES
+(2, 6, 5, 1), (2, 7, 5, 2), (2, 8, 5, 3), (2, 9, 10, 4), (2, 10, 5, 5);
