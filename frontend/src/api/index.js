@@ -37,6 +37,10 @@ export const examApi = {
   result: recordId => request.get(`/exams/${recordId}/result`),
   records: () => request.get('/exams/records')
 }
+export const wrongQuestionApi = {
+  page: params => request.get('/wrong-questions', { params }),
+  summary: studentId => request.get('/wrong-questions/summary', { params: { studentId } })
+}
 export const statsApi = {
   overview: () => request.get('/statistics/overview'),
   records: params => request.get('/statistics/records', { params })

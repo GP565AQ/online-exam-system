@@ -12,6 +12,7 @@
         <el-menu-item v-if="isTeacher" index="/papers"><el-icon><Files /></el-icon><template #title>试卷管理</template></el-menu-item>
         <el-menu-item index="/exams"><el-icon><EditPen /></el-icon><template #title>在线考试</template></el-menu-item>
         <el-menu-item index="/scores"><el-icon><Trophy /></el-icon><template #title>成绩查询</template></el-menu-item>
+        <el-menu-item index="/wrong-questions"><el-icon><Warning /></el-icon><template #title>错题本</template></el-menu-item>
         <el-menu-item v-if="isTeacher" index="/statistics"><el-icon><TrendCharts /></el-icon><template #title>数据统计</template></el-menu-item>
         <el-menu-item v-if="isTeacher" index="/users"><el-icon><User /></el-icon><template #title>用户管理</template></el-menu-item>
       </el-menu>
@@ -37,6 +38,7 @@
 
 <script setup>
 import { ref, computed } from 'vue'
+import { Warning } from '@element-plus/icons-vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useUserStore } from '../store'
 

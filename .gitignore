@@ -1,6 +1,7 @@
 # 构建产物
 target/
 dist/
+dist-check/
 node_modules/
 *.jar
 !\.mvn/wrapper/maven-wrapper.jar

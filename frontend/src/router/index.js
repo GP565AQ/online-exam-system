@@ -12,6 +12,7 @@ const routes = [
       { path: 'exam/:recordId', component: () => import('../views/ExamTaking.vue'), meta: { title: '正在考试' } },
       { path: 'result/:recordId', component: () => import('../views/ExamResult.vue'), meta: { title: '考试成绩' } },
       { path: 'scores', component: () => import('../views/ScoreQuery.vue'), meta: { title: '成绩查询' } },
+      { path: 'wrong-questions', component: () => import('../views/WrongQuestion.vue'), meta: { title: '错题本' } },
       { path: 'statistics', component: () => import('../views/Statistics.vue'), meta: { title: '数据统计', roles: ['ADMIN', 'TEACHER'] } },
       { path: 'users', component: () => import('../views/UserManage.vue'), meta: { title: '用户管理', roles: ['ADMIN', 'TEACHER'] } }
     ]
