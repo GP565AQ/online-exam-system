@@ -28,7 +28,8 @@ public enum ResultCode {
     EXAM_DUPLICATE(2006, "不可重复开考"),
     EXAM_SUBMITTED(2007, "试卷已提交"),
     ANSWER_SAVE_FAILED(2008, "答案保存失败"),
-    SCORE_BOUNDARY_ERROR(2009, "分数越界");
+    SCORE_BOUNDARY_ERROR(2009, "分数越界"),
+    EXAM_ATTEMPT_LIMIT(2010, "答题机会已用完");
 
     private final int code;
     private final String message;

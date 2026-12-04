@@ -3,7 +3,9 @@
     <el-card shadow="never">
       <template #header>
         <div style="display:flex;justify-content:space-between;align-items:center">
-          <span>正在考试</span>
+          <span>正在考试
+            <el-tag v-if="attemptNo" size="small" type="warning" style="margin-left:8px">第 {{ attemptNo }} 次作答 / 共 3 次</el-tag>
+          </span>
           <div>
             <el-icon style="vertical-align:middle"><AlarmClock /></el-icon>
             <span style="font-size:18px;font-weight:bold;margin-left:6px" :style="{color: remaining < 300 ? '#f56c6c' : '#409eff'}">{{ timeText }}</span>
@@ -45,6 +47,7 @@ const recordId = route.params.recordId
 const loading = ref(false), questions = ref([]), questionRefs = ref([])
 const answers = reactive({}), multiAnswers = reactive({})
 const remaining = ref(3600)
+const attemptNo = ref(null)
 let timer = null
 
 const typeText = t => ({ SINGLE:'单选', MULTI:'多选', JUDGE:'判断', SHORT:'简答' }[t] || t)
@@ -60,6 +63,7 @@ const loadQuestions = async () => {
     const records = await examApi.records()
     const record = records.find(r => r.id == recordId)
     if (!record) throw new Error('未找到考试记录')
+    attemptNo.value = record.attemptNo || 1
     questions.value = await paperApi.questions(record.paperId)
     remaining.value = 3600 // 默认 60 分钟，实际由后端控制
   } finally { loading.value = false }

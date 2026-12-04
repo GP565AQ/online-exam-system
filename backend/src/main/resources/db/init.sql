@@ -82,13 +82,14 @@ CREATE TABLE paper_question (
     UNIQUE KEY uk_paper_question (paper_id, question_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='试卷题目关联';
 
--- 6. 考试记录表（防重复开考核心：exam_key 唯一索引）
+-- 6. 考试记录表（每人每卷最多 3 次，exam_key 唯一索引）
 DROP TABLE IF EXISTS exam_record;
 CREATE TABLE exam_record (
     id BIGINT PRIMARY KEY AUTO_INCREMENT,
     paper_id BIGINT NOT NULL,
     user_id BIGINT NOT NULL,
-    exam_key VARCHAR(100) NOT NULL COMMENT 'userId:paperId 唯一键',
+    exam_key VARCHAR(100) NOT NULL COMMENT 'userId:paperId:attemptNo 唯一键',
+    attempt_no INT NOT NULL DEFAULT 1 COMMENT '第几次作答（1-3）',
     start_time DATETIME NOT NULL,
     submit_time DATETIME,
     status VARCHAR(20) NOT NULL DEFAULT 'IN_PROGRESS' COMMENT 'IN_PROGRESS/SUBMITTED/GRADED/OVERDUE',
@@ -98,6 +99,7 @@ CREATE TABLE exam_record (
     wrong_count INT DEFAULT 0,
     create_time DATETIME DEFAULT CURRENT_TIMESTAMP,
     UNIQUE KEY uk_exam_key (exam_key),
+    INDEX idx_user_paper (user_id, paper_id),
     INDEX idx_paper (paper_id),
     INDEX idx_user (user_id),
     INDEX idx_status (status)

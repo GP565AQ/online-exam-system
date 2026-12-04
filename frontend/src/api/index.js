@@ -28,6 +28,7 @@ export const paperApi = {
 }
 export const examApi = {
   start: paperId => request.post(`/exams/start/${paperId}`),
+  attempts: paperId => request.get(`/exams/attempts/${paperId}`),
   saveAnswer: (recordId, data) => request.post(`/exams/${recordId}/answer`, data),
   submit: data => request.post('/exams/submit', data),
   result: recordId => request.get(`/exams/${recordId}/result`),

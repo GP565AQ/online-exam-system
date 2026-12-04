@@ -13,6 +13,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Map;
 
 @Tag(name = "考试与作答")
 @RestController
@@ -22,10 +23,16 @@ public class ExamController {
 
     private final ExamService examService;
 
-    @Operation(summary = "开始考试（防重复开考）")
+    @Operation(summary = "开始考试（每人每卷最多 3 次）")
     @PostMapping("/start/{paperId}")
     public Result<Long> start(@PathVariable Long paperId) {
         return Result.ok(examService.startExam(paperId));
+    }
+
+    @Operation(summary = "查询我的剩余答题机会")
+    @GetMapping("/attempts/{paperId}")
+    public Result<Map<String, Integer>> attempts(@PathVariable Long paperId) {
+        return Result.ok(examService.getAttempts(paperId));
     }
 
     @Operation(summary = "暂存答案")

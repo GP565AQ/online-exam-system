@@ -40,8 +40,8 @@ public class ExamServiceImpl extends ServiceImpl<ExamRecordMapper, ExamRecord> i
     private final AiGradingEngine aiGradingEngine;
 
     /**
-     * 开始考试：防重复开考
-     * 采用 Redis SETNX 分布式锁 + 数据库唯一索引双重保障
+     * 开始考试：每人每套试卷最多 3 次机会
+     * Redis SETNX 锁住开考流程防止并发超量，数据库唯一索引 examKey 兜底
      */
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -55,54 +55,99 @@ public class ExamServiceImpl extends ServiceImpl<ExamRecordMapper, ExamRecord> i
             throw BusinessException.of(ResultCode.EXAM_NOT_STARTED);
         }
 
-        String examKey = userId + ":" + paperId;
-        // 第一层：Redis 防重复（SETNX）
-        String lockKey = "exam:lock:" + examKey;
-        Boolean acquired = false;
+        // 开考流程短锁：防止同一用户并发开考超过 3 次
+        String attemptLockKey = "exam:attempt:lock:" + userId + ":" + paperId;
+        Boolean attemptLock = false;
         try {
-            acquired = redisTemplate.opsForValue().setIfAbsent(lockKey, "1", 24, TimeUnit.HOURS);
+            attemptLock = redisTemplate.opsForValue().setIfAbsent(attemptLockKey, "1", 10, TimeUnit.SECONDS);
         } catch (Exception e) {
-            log.warn("Redis 不可用，跳过分布式锁: {}", e.getMessage());
-            acquired = true; // Redis 不可用时依赖数据库唯一索引
+            log.warn("Redis 不可用，跳过开考并发锁: {}", e.getMessage());
+            attemptLock = true; // Redis 不可用时依赖数据库唯一索引
         }
-        if (Boolean.FALSE.equals(acquired)) {
-            throw BusinessException.of(ResultCode.EXAM_DUPLICATE, "同一考生不可重复开考");
-        }
-
-        // 第二层：数据库查询已存在的进行中/已提交记录
-        ExamRecord existing = this.getOne(new LambdaQueryWrapper<ExamRecord>()
-                .eq(ExamRecord::getExamKey, examKey)
-                .in(ExamRecord::getStatus, "IN_PROGRESS", "SUBMITTED", "GRADED"));
-        if (existing != null) {
-            throw BusinessException.of(ResultCode.EXAM_DUPLICATE, "同一考生不可重复开考");
+        if (Boolean.FALSE.equals(attemptLock)) {
+            throw BusinessException.of(ResultCode.CONFLICT, "正在开考，请稍后重试");
         }
 
-        ExamRecord record = new ExamRecord();
-        record.setPaperId(paperId);
-        record.setUserId(userId);
-        record.setExamKey(examKey);
-        record.setStartTime(LocalDateTime.now());
-        record.setStatus("IN_PROGRESS");
-        record.setObjectiveScore(0);
-        record.setSubjectiveScore(0);
-        record.setTotalScore(0);
         try {
-            this.save(record);
-        } catch (Exception e) {
-            // 唯一索引冲突
-            throw BusinessException.of(ResultCode.EXAM_DUPLICATE, "同一考生不可重复开考");
-        }
+            // 已用机会：统计该用户该试卷的全部历史记录（含进行中、已交卷、超时）
+            int used = countAttempts(userId, paperId);
+            if (used >= MAX_ATTEMPTS) {
+                throw BusinessException.of(ResultCode.EXAM_ATTEMPT_LIMIT,
+                        "每套试卷最多作答 3 次，您的答题机会已用完");
+            }
+            int attemptNo = used + 1;
+            String examKey = userId + ":" + paperId + ":" + attemptNo;
 
-        // 缓存考试截止时间
-        try {
-            redisTemplate.opsForValue().set("exam:deadline:" + record.getId(),
-                    LocalDateTime.now().plusMinutes(paper.getDuration()).toString(),
-                    paper.getDuration() + 10L, TimeUnit.MINUTES);
-        } catch (Exception e) {
-            log.warn("缓存考试截止时间失败: {}", e.getMessage());
-        }
+            // 防重复开考锁：examKey 已包含第几次，互不干扰
+            String lockKey = "exam:lock:" + examKey;
+            Boolean acquired = false;
+            try {
+                acquired = redisTemplate.opsForValue().setIfAbsent(lockKey, "1", 24, TimeUnit.HOURS);
+            } catch (Exception e) {
+                log.warn("Redis 不可用，跳过分布式锁: {}", e.getMessage());
+                acquired = true;
+            }
+            if (Boolean.FALSE.equals(acquired)) {
+                throw BusinessException.of(ResultCode.EXAM_DUPLICATE, "该次考试已开始，请勿重复开考");
+            }
 
-        return record.getId();
+            // 数据库兜底：同一 examKey 只能有一条记录
+            ExamRecord existing = this.getOne(new LambdaQueryWrapper<ExamRecord>()
+                    .eq(ExamRecord::getExamKey, examKey));
+            if (existing != null) {
+                throw BusinessException.of(ResultCode.EXAM_DUPLICATE, "该次考试已开始，请勿重复开考");
+            }
+
+            ExamRecord record = new ExamRecord();
+            record.setPaperId(paperId);
+            record.setUserId(userId);
+            record.setAttemptNo(attemptNo);
+            record.setExamKey(examKey);
+            record.setStartTime(LocalDateTime.now());
+            record.setStatus("IN_PROGRESS");
+            record.setObjectiveScore(0);
+            record.setSubjectiveScore(0);
+            record.setTotalScore(0);
+            try {
+                this.save(record);
+            } catch (Exception e) {
+                throw BusinessException.of(ResultCode.EXAM_DUPLICATE, "该次考试已开始，请勿重复开考");
+            }
+
+            // 缓存考试截止时间
+            try {
+                redisTemplate.opsForValue().set("exam:deadline:" + record.getId(),
+                        LocalDateTime.now().plusMinutes(paper.getDuration()).toString(),
+                        paper.getDuration() + 10L, TimeUnit.MINUTES);
+            } catch (Exception e) {
+                log.warn("缓存考试截止时间失败: {}", e.getMessage());
+            }
+            return record.getId();
+        } finally {
+            try {
+                redisTemplate.delete(attemptLockKey);
+            } catch (Exception e) {
+                log.debug("释放开考并发锁失败");
+            }
+        }
+    }
+
+    @Override
+    public Map<String, Integer> getAttempts(Long paperId) {
+        UserContext.LoginUser user = UserContext.get();
+        if (user == null) throw BusinessException.of(ResultCode.UNAUTHORIZED);
+        int used = countAttempts(user.getUserId(), paperId);
+        Map<String, Integer> result = new HashMap<>();
+        result.put("max", MAX_ATTEMPTS);
+        result.put("used", used);
+        result.put("remaining", Math.max(0, MAX_ATTEMPTS - used));
+        return result;
+    }
+
+    private int countAttempts(Long userId, Long paperId) {
+        return (int) this.count(new LambdaQueryWrapper<ExamRecord>()
+                .eq(ExamRecord::getUserId, userId)
+                .eq(ExamRecord::getPaperId, paperId));
     }
 
     @Override

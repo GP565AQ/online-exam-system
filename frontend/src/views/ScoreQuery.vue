@@ -5,6 +5,9 @@
       <el-table :data="records" border stripe v-loading="loading">
         <el-table-column prop="id" label="记录ID" width="90" />
         <el-table-column prop="paperId" label="试卷ID" width="90" />
+        <el-table-column label="第几次" width="90">
+          <template #default="{row}">{{ row.attemptNo || 1 }} / 3</template>
+        </el-table-column>
         <el-table-column prop="startTime" label="开始时间" width="180" />
         <el-table-column prop="submitTime" label="提交时间" width="180" />
         <el-table-column prop="status" label="状态" width="100">
