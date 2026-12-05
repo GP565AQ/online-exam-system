@@ -2,6 +2,7 @@
 target/
 dist/
 dist-check/
+.tmp-doc-update/
 node_modules/
 *.jar
 !\.mvn/wrapper/maven-wrapper.jar
